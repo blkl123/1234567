@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>亲子历史问答 - 图说历史Map</title>
+    <style>
+        /* 复用首页全局样式与变量 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #000;
+            background-color: #f9f9f9;
+        }
+
+        :root {
+            --primary: #e6dc00;
+            --secondary: #000000;
+            --accent: #5bff56;
+            --light: #f9f9f9;
+            --gray: #666;
+            --correct: #5bff56;
+            --wrong: #ff5656;
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部导航（复用首页样式） */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+        .logo-img {
+            width: 120px;
+            height: auto;
+            vertical-align: middle;
+        }
+
+        .logo span {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+
+        .search-box {
+            flex: 0 0 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .site-logo-img {
+  width: 45px; /* 图片宽度，可根据需要调整 */
+  height: 45px; /* 图片高度，与宽度保持一致（圆形logo） */
+  object-fit: contain; /* 保持图片比例，避免变形 */
+  margin-right: 8px; /* 图片与文字之间的间距 */
+}
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb {
+            padding: 20px 0;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .breadcrumb a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .breadcrumb span {
+            margin: 0 8px;
+        }
+
+        /* 问答页面专属样式 */
+        .quiz-section {
+            margin: 30px 0 80px;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .quiz-header h2 {
+            font-size: 32px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .quiz-header p {
+            font-size: 16px;
+            color: var(--gray);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 题目分类筛选 */
+        .quiz-filter {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .quiz-filter label {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background-color: var(--light);
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: var(--secondary);
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--secondary);
+        }
+
+        /* 答题面板 */
+        .quiz-card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .question-count {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .question-title {
+            font-size: 20px;
+            color: var(--secondary);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .question-title span {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .options-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .option-item {
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background-color: #fefee9;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background-color: #fefee9;
+        }
+
+        .option-item.correct {
+            background-color: rgba(91, 255, 86, 0.1);
+            border-color: var(--correct);
+        }
+
+        .option-item.wrong {
+            background-color: rgba(255, 86, 86, 0.1);
+            border-color: var(--wrong);
+        }
+
+        .option-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .option-item.selected .option-icon {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .option-item.correct .option-icon {
+            background-color: var(--correct);
+            border-color: var(--correct);
+            color: white;
+        }
+
+        .option-item.wrong .option-icon {
+            background-color: var(--wrong);
+            border-color: var(--wrong);
+            color: white;
+        }
+
+        /* 答题控制区 */
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .score-panel {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .score-panel span {
+            color: var(--primary);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: #d4cc00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,222,0,0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* 答案解析 */
+        .answer解析 {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f8f8;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .answer解析.show {
+            display: block;
+        }
+
+        .answer解析 h4 {
+            font-size: 16px;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .answer解析 p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        /* 答题结果弹窗 */
+        .result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .result-modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            width: 500px;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            font-size: 24px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .modal-score {
+            font-size: 48px;
+            color: var(--primary);
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .modal-content p {
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+
+        /* 页脚（复用首页样式） */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航（复用首页） -->
+    <header>
+        <div class="container header-content">
+           <div class="logo">
+      <img src="./images/site-logo.jpg" alt="图说历史Map logo" class="site-logo-img">
+      图说历史<span>Map</span>
+    </div>            <div class="search-box">
+                <input type="text" placeholder="搜索朝代/地图...">
+                <button>🔍</button>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html#map">历史地图</a></li>
+                    <!-- 【修改1】核心功能链接指向5.html -->
+                    <li><a href="5.html">核心功能</a></li>
+                    <!-- 【修改2】专题栏目链接指向4.html -->
+                    <li><a href="4.html">专题栏目</a></li>
+                    <li><a href="index.html#about">关于我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container breadcrumb">
+        <!-- 【修改3】首页链接修正为index.html（原1.html错误） -->
+        <a href="index.html">首页</a>
+        <span>/</span>
+        <!-- 【修改4】核心功能面包屑指向5.html -->
+        <a href="5.html">核心功能</a>
+        <span>/</span>
+        <span>亲子历史问答</span>
+    </div>
+
+    <!-- 问答核心区域 -->
+    <section class="quiz-section">
+        <div class="container">
+            <div class="quiz-header">
+                <h2>亲子历史趣味问答</h2>
+                <p>适合家长与孩子共同参与的历史地理问答，边玩边学，了解中国历代疆域与历史故事</p>
+            </div>
+
+            <!-- 题目分类筛选 -->
+            <div class="quiz-filter">
+                <label>选择朝代：</label>
+                <button class="filter-btn active">全部朝代</button>
+                <button class="filter-btn">西周-东周</button>
+                <button class="filter-btn">宋朝</button>
+                <button class="filter-btn">元朝</button>
+                <button class="filter-btn">明朝-清朝</button>
+            </div>
+
+            <!-- 答题面板 -->
+            <div class="quiz-card">
+                <div class="question-count">第1题 / 共10题</div>
+                <div class="question-title">
+                    <span>单选题：</span>清朝奠定了现代中国的疆域基础，以下哪个区域不属于清朝鼎盛时期的疆域范围？
+                </div>
+                <ul class="options-list">
+                    <li class="option-item" data-answer="false">
+                        <div class="option-icon">A</div>
+                        <div class="option-text">西藏地区</div>
+                    </li>
+                    <li class="option-item" data-answer="false">
+                        <div class="option-icon">B</div>
+                        <div class="option-text">新疆地区</div>
+                    </li>
+                    <li class="option-item" data-answer="true">
+                        <div class="option-icon">C</div>
+                        <div class="option-text">日本本州岛</div>
+                    </li>
+                    <li class="option-item" data-answer="false">
+                        <div class="option-icon">D</div>
+                        <div class="option-text">蒙古草原</div>
+                    </li>
+                </ul>
+
+                <!-- 答案解析 -->
+                <div class="answer解析" id="answer解析">
+                    <h4>答案解析：</h4>
+                    <p>清朝鼎盛时期的疆域涵盖了今天的中国绝大部分区域，包括西藏、新疆、蒙古草原等，是现代中国版图的重要基础。日本本州岛从未纳入清朝的疆域范围，历史上中日两国是相互独立的政权。</p>
+                </div>
+
+                <!-- 答题控制区 -->
+                <div class="quiz-controls">
+                    <div class="score-panel">当前得分：<span>0</span>分</div>
+                    <div>
+                        <button class="btn btn-secondary" id="prev-btn">上一题</button>
+                        <button class="btn" id="submit-btn">提交答案</button>
+                        <button class="btn" id="next-btn">下一题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 答题结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="modal-content">
+            <h3>答题完成！</h3>
+            <div class="modal-score">80</div>
+            <p>你真棒！共答对8题，答错2题，继续加油哦～</p>
+            <button class="btn" id="restart-btn">重新答题</button>
+            <button class="btn btn-secondary" id="close-modal">返回首页</button>
+        </div>
+    </div>
+
+    <!-- 页脚（复用首页） -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>快速导航</h3>
+                    <ul>
+                        <li><a href="index.html#map">历史地图</a></li>
+                        <!-- 【修改5】页脚核心功能指向5.html -->
+                        <li><a href="5.html">核心功能</a></li>
+                        <!-- 【修改6】页脚专题栏目指向4.html -->
+                        <li><a href="4.html">专题栏目</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>关于我们</h3>
+                    <ul>
+                        <li><a href="#">团队介绍</a></li>
+                        <li><a href="#">数据源说明</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><a href="#">意见反馈</a></li>
+                        <li><a href="#">合作咨询</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 图说历史 Map - 中国历史地图交互平台 版权所有
+            </div>
+        </div>
+    </footer>
+
+    <!-- 交互脚本 -->
+    <script>
+        // 选项选择功能
+        const optionItems = document.querySelectorAll('.option-item');
+        const submitBtn = document.getElementById('submit-btn');
+        const answer解析 = document.getElementById('answer解析');
+        const resultModal = document.getElementById('resultModal');
+        const restartBtn = document.getElementById('restart-btn');
+        const closeModal = document.getElementById('close-modal');
+        let currentScore = 0;
+
+        // 选择选项
+        optionItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // 清空其他选中状态
+                optionItems.forEach(i => i.classList.remove('selected'));
+                // 添加当前选中状态
+                item.classList.add('selected');
+            });
+        });
+
+        // 提交答案
+        submitBtn.addEventListener('click', () => {
+            const selectedOption = document.querySelector('.option-item.selected');
+            if (!selectedOption) {
+                alert('请选择一个答案！');
+                return;
+            }
+
+            // 标记正确/错误答案
+            optionItems.forEach(item => {
+                if (item.dataset.answer === 'true') {
+                    item.classList.add('correct');
+                } else if (item === selectedOption && item.dataset.answer === 'false') {
+                    item.classList.add('wrong');
+                }
+                // 禁用所有选项
+                item.style.pointerEvents = 'none';
+            });
+
+            // 显示解析
+            answer解析.classList.add('show');
+
+            // 更新得分
+            if (selectedOption.dataset.answer === 'true') {
+                currentScore += 10;
+                document.querySelector('.score-panel span').textContent = currentScore;
+            }
+
+            // 禁用提交按钮
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.6';
+        });
+
+        // 重新答题
+        restartBtn.addEventListener('click', () => {
+            resultModal.classList.remove('show');
+            resetQuiz();
+        });
+
+        // 关闭弹窗返回首页
+        closeModal.addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
+        // 重置答题状态
+        function resetQuiz() {
+            optionItems.forEach(item => {
+                item.classList.remove('selected', 'correct', 'wrong');
+                item.style.pointerEvents = 'auto';
+            });
+            answer解析.classList.remove('show');
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            currentScore = 0;
+            document.querySelector('.score-panel span').textContent = currentScore;
+        }
+
+        // 朝代筛选按钮交互
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // 此处可扩展：根据筛选条件加载对应朝代的题目
+                alert(`已切换至【${btn.textContent}】的题目`);
+            });
+        });
+    </script>
+</body>
+</html>

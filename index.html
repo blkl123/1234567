@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图说历史 - 中国历史地图权威交互平台</title>
+    <style>
+        /* 全局样式重置与基础设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #000; /* 辅色：黑色 */
+            background-color: #f9f9f9;
+        }
+
+        /* 颜色变量（贴合策划案视觉风格） */
+        :root {
+            --primary: #e6dc00; /* 主色：230 222 0 */
+            --secondary: #000000; /* 辅色：0 0 0 */
+            --accent: #5bff56; /* 点缀色：91 255 86 */
+            --light: #f9f9f9;
+            --gray: #666;
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部导航样式 */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+
+        .search-box {
+            flex: 0 0 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .site-logo-img 
+        {
+  width: 45px; /* 图片宽度，可根据需要调整 */
+  height: 45px; /* 图片高度，与宽度保持一致（圆形logo） */
+  object-fit: contain; /* 保持图片比例，避免变形 */
+  margin-right: 8px; /* 图片与文字之间的间距 */
+    }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* Banner区域样式 */
+        .banner {
+            background-color: var(--secondary);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .banner h1 {
+            font-size: 42px;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+
+        .banner h1 span {
+            color: var(--primary);
+        }
+
+        .banner p {
+            font-size: 18px;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+
+        .banner .slogan {
+            font-size: 24px;
+            margin: 20px 0 40px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: #d4cc00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,222,0,0.3);
+        }
+
+        /* 卖点区域样式 */
+        .features {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 50px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .feature-card .proof {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* 核心地图区域样式 */
+        .map-section {
+            margin-bottom: 80px;
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .map-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .map-img {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--primary);
+            /* 新增：图片点击指针样式 */
+            cursor: pointer;
+        }
+
+        .map-info {
+            padding: 20px;
+        }
+
+        .map-info h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        /* 新增：地图标题链接样式 */
+        .map-info h3 a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s;
+        }
+
+        .map-info h3 a:hover {
+            color: var(--primary);
+        }
+
+        .map-info p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* 新增：核心功能板块样式（地图下方） */
+        .core-functions {
+            margin-bottom: 80px;
+            background-color: white;
+            padding: 60px 0;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .functions-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr); /* 5个功能均分 */
+            gap: 20px;
+        }
+
+        .function-card {
+            text-align: center;
+            padding: 25px 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .function-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(230,222,0,0.15);
+            transform: translateY(-3px);
+        }
+
+        .function-icon {
+            font-size: 36px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .function-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        .function-card p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.4;
+        }
+
+        .function-btn {
+            margin-top: 15px;
+            padding: 8px 20px;
+            font-size: 14px;
+            border-radius: 20px;
+            background-color: var(--secondary);
+            color: white;
+            display: inline-block; /* 新增：让a标签适配按钮样式 */
+            text-decoration: none; /* 新增：去掉a标签下划线 */
+        }
+
+        .function-btn:hover {
+            background-color: #333;
+        }
+
+        /* 栏目介绍区域样式 */
+        .columns {
+            margin-bottom: 80px;
+        }
+
+        .columns-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+        }
+
+        .column-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .column-card h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .column-card h2::before {
+            content: "";
+            width: 8px;
+            height: 24px;
+            background-color: var(--primary);
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        .column-card ul {
+            list-style: none;
+        }
+
+        .column-card li {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .column-card li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .column-card .sub-title {
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        /* CTA行动区域样式 */
+        .cta-section {
+            background-color: var(--primary);
+            padding: 60px 0;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .cta-section h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .cta-section p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: var(--secondary);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-btn {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .cta-btn:hover {
+            background-color: #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* 页脚样式 */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+      <img src="./images/site-logo.jpg" alt="图说历史Map logo" class="site-logo-img">
+      图说历史<span>Map</span>
+    </div>
+            <div class="search-box">
+                <input type="text" placeholder="搜索朝代/地图...">
+                <button>🔍</button>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#map">历史地图</a></li>
+                    <!-- 【修改1】导航栏核心功能跳转到5.html -->
+                    <li><a href="5.html">核心功能</a></li>
+                    <li><a href="4.html">专题栏目</a></li>
+                    <li><a href="#about">关于我们</a></li>
+                    <li><a href="7.html">个人中心</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Banner区域 -->
+    <section class="banner">
+        <div class="container">
+            <h1>一眼看懂中国<span>历史疆域变迁</span></h1>
+            <p>汇集从西周至清朝的权威历史地图，以可视化方式呈现中华文明的疆域演变，让历史更直观、更生动</p>
+            <div class="slogan">以图为证，触摸历史的脉络</div>
+            <a href="#map" class="btn">立即浏览地图</a>
+        </div>
+    </section>
+
+    <!-- 卖点区域 -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">为什么选择我们</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>权威数据源</h3>
+                    <p>地图均源自专业历史地理文献，确保疆域、地名的准确性</p>
+                    <p class="proof">参考《中国历史地图集》等权威资料</p>
+                </div>
+                <div class="feature-card">
+                    <h3>清晰可视化</h3>
+                    <p>分朝代呈现疆域变迁，标注关键地名与政权边界，直观易懂</p>
+                    <p class="proof">适配网页浏览的高清地图资源</p>
+                </div>
+                <div class="feature-card">
+                    <h3>专题解读</h3>
+                    <p>配套每个朝代的疆域演变背景，帮助理解历史脉络</p>
+                    <p class="proof">历史学者参与的内容编写</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心地图区域 -->
+    <section class="map-section" id="map">
+        <div class="container">
+            <h2 class="section-title">历代历史地图</h2>
+            <div class="map-grid">
+                <!-- 西周地图 -->
+                <div class="map-card">
+                    <img src="./images/1.jpg" alt="西周历史地图" class="map-img">
+                    <div class="map-info">
+                        <h3>西周时期地图</h3>
+                        <p>西周是中国奴隶制社会的鼎盛时期，实行分封制，疆域以镐京、洛邑为中心，覆盖黄河中下游与江淮部分区域。</p>
+                    </div>
+                </div>
+                <!-- 东周地图 -->
+                <div class="map-card">
+                    <img src="./images/2.jpg" alt="东周历史地图" class="map-img">
+                    <div class="map-info">
+                        <h3>东周时期地图</h3>
+                        <p>东周分为春秋、战国两个阶段，周王室衰微，诸侯争霸，后期形成七雄并立的格局，疆域范围与西周基本重合但政权分裂。</p>
+                    </div>
+                </div>
+                <!-- 宋朝地图 -->
+                <div class="map-card">
+                    <img src="./images/13.jpg" alt="宋朝历史地图" class="map-img">
+                    <div class="map-info">
+                        <h3>宋朝时期地图</h3>
+                        <p>宋朝分为北宋、南宋，与辽、金、西夏等政权并立，疆域较之前的大一统王朝有所收缩，经济文化高度繁荣。</p>
+                    </div>
+                </div>
+                <!-- 元朝地图 -->
+                <div class="map-card">
+                    <img src="./images/15.jpg" alt="元朝历史地图" class="map-img">
+                    <div class="map-info">
+                        <h3>元朝时期地图</h3>
+                        <p>元朝是中国历史上疆域最辽阔的朝代之一，实行行省制度，疆域覆盖欧亚大陆东部，加强了中央对地方的管辖。</p>
+                    </div>
+                </div>
+                <!-- 明朝地图 -->
+                <div class="map-card">
+                    <img src="./images/16.jpg" alt="明朝历史地图" class="map-img">
+                    <div class="map-info">
+                        <h3>明朝时期地图</h3>
+                        <p>明朝推翻元朝统治后，疆域基本继承了传统汉地范围，加强了对边疆地区的管理，海上贸易与对外交流活跃。</p>
+                    </div>
+                </div>
+                <!-- 清朝地图（添加3.html链接） -->
+                <div class="map-card">
+                    <a href="3.html" style="text-decoration: none;">
+                        <img src="./images/17.jpg" alt="清朝历史地图" class="map-img">
+                    </a>
+                    <div class="map-info">
+                        <h3><a href="3.html">清朝时期地图</a></h3>
+                        <p>清朝奠定了现代中国的疆域基础，经过康雍乾时期的扩张与巩固，疆域涵盖了今天的中国大部分区域及周边部分地区。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心功能板块（地图下方） -->
+    <section class="core-functions" id="functions">
+        <div class="container">
+            <h2 class="section-title">核心功能</h2>
+            <div class="functions-grid">
+                <!-- 自定义标注 -->
+                <div class="function-card">
+                    <div class="function-icon">📌</div>
+                    <h3>自定义标注</h3>
+                    <p>在任意历史地图上标注重点地名、事件，支持保存标注笔记</p>
+                    <!-- 【修改2】自定义标注按钮跳转到5.html -->
+                    <a href="5.html" class="btn function-btn">立即标注</a>
+                </div>
+                <!-- 导出无水印地图 -->
+                <div class="function-card">
+                    <div class="function-icon">🖨️</div>
+                    <h3>导出无水印地图</h3>
+                    <p>高清无水印地图导出，支持JPG/PNG格式，适配打印、课件制作</p>
+                    <!-- 【修改3】导出地图按钮跳转到5.html -->
+                    <a href="5.html" class="btn function-btn">立即导出</a>
+                </div>
+                <!-- 朝代对比 -->
+                <div class="function-card">
+                    <div class="function-icon">🔍</div>
+                    <h3>朝代对比</h3>
+                    <p>选择任意两个朝代，一键对比疆域变迁、核心政权分布差异</p>
+                    <!-- 【修改4】朝代对比按钮跳转到5.html -->
+                    <a href="5.html" class="btn function-btn">立即对比</a>
+                </div>
+                <!-- 地名溯源 -->
+                <div class="function-card">
+                    <div class="function-icon">📜</div>
+                    <h3>地名溯源</h3>
+                    <p>输入现代地名，查询该地名在各朝代的名称、隶属政权变化</p>
+                    <!-- 【修改5】地名溯源按钮跳转到5.html -->
+                    <a href="5.html" class="btn function-btn">立即溯源</a>
+                </div>
+                <!-- 亲子历史问答（链接至2.html，保持不变） -->
+                <div class="function-card">
+                    <div class="function-icon">❓</div>
+                    <h3>亲子历史问答</h3>
+                    <p>趣味历史问答题库，适配亲子互动，边玩边学历史地理知识</p>
+                    <a href="2.html" class="btn function-btn">开始问答</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 栏目介绍区域 -->
+    <section class="columns" id="column">
+        <div class="container">
+            <h2 class="section-title">专题栏目</h2>
+            <div class="columns-grid">
+                <div class="column-card">
+                    <h2>疆域变迁解读</h2>
+                    <ul>
+                        <li>
+                            <span class="sub-title">从分封到大一统：西周至秦朝的疆域演变</span>
+                            <p>解析从诸侯并立到中央集权的疆域整合逻辑</p>
+                        </li>
+                        <li>
+                            <span class="sub-title">多政权并立时代：宋辽金夏的疆域格局</span>
+                            <p>分析分裂时期各政权的疆域互动与边界变化</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="column-card">
+                    <h2>地图背后的历史</h2>
+                    <ul>
+                        <li>
+                            <span class="sub-title">元朝行省制：现代行政区划的雏形</span>
+                            <p>从元朝地图看行省制度对中国行政体系的影响</p>
+                        </li>
+                        <li>
+                            <span class="sub-title">清朝疆域：现代中国版图的奠基</span>
+                            <p>梳理清朝对边疆地区的治理与疆域巩固措施</p>
+                        </li>
+                        <!-- 指向4.html的专题链接（保持不变） -->
+                        <li>
+                            <a href="4.html" style="text-decoration: none; color: inherit;">
+                                <span class="sub-title" style="color: var(--primary);">杰出人物与历代皇帝</span>
+                                <p>从关键人物视角，读懂中国历史的发展脉络</p>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA行动区域 -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>想了解更多朝代的疆域细节？</h2>
+            <p>订阅我们的专题推送，获取每个朝代地图的深度解读与历史背景分析</p>
+            <button class="btn cta-btn">立即订阅</button>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>快速导航</h3>
+                    <ul>
+                        <li><a href="#map">历史地图</a></li>
+                        <!-- 【修改6】页脚核心功能跳转到5.html -->
+                        <li><a href="5.html">核心功能</a></li>
+                        <li><a href="4.html">专题栏目</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>关于我们</h3>
+                    <ul>
+                        <li><a href="#">团队介绍</a></li>
+                        <li><a href="#">数据源说明</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><a href="#">意见反馈</a></li>
+                        <li><a href="#">合作咨询</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 图说历史 Map - 中国历史地图交互平台 版权所有
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

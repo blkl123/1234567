@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核心功能 - 图说历史 Map</title>
+    <style>
+        /* 全局样式重置与基础设置（复用首页变量，保证风格统一） */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #000;
+            background-color: #f9f9f9;
+        }
+
+        /* 颜色变量（与首页完全一致） */
+        :root {
+            --primary: #e6dc00; /* 主色：黄色 */
+            --secondary: #000000; /* 辅色：黑色 */
+            --accent: #5bff56; /* 点缀色：亮绿 */
+            --light: #f9f9f9;
+            --gray: #666;
+            --white: #ffffff;
+            --shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部导航（与首页完全一致） */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+
+        .search-box {
+            flex: 0 0 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .site-logo-img {
+  width: 45px; /* 图片宽度，可根据需要调整 */
+  height: 45px; /* 图片高度，与宽度保持一致（圆形logo） */
+  object-fit: contain; /* 保持图片比例，避免变形 */
+  margin-right: 8px; /* 图片与文字之间的间距 */
+}
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* 面包屑导航（新增：提升页面导航体验） */
+        .breadcrumb {
+            padding: 20px 0;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .breadcrumb a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .breadcrumb span {
+            margin: 0 8px;
+            color: var(--gray);
+        }
+
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 40px;
+            color: var(--secondary);
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .page-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background-color: var(--primary);
+        }
+
+        /* 核心功能详情卡片 */
+        .functions-detail {
+            margin-bottom: 80px;
+        }
+
+        .function-detail-card {
+            display: flex;
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .function-detail-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* 功能图标区域 */
+        .function-icon-box {
+            flex: 0 0 120px;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .function-icon-box .icon {
+            font-size: 60px;
+            color: var(--primary);
+        }
+
+        /* 功能内容区域 */
+        .function-content {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .function-content h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .function-content h3::before {
+            content: "";
+            width: 8px;
+            height: 24px;
+            background-color: var(--primary);
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        .function-content .desc {
+            font-size: 16px;
+            color: var(--gray);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .function-content .features {
+            margin-bottom: 20px;
+        }
+
+        .function-content .features li {
+            list-style: none;
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .function-content .features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .function-content .btn {
+            display: inline-block;
+            padding: 10px 25px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .function-content .btn:hover {
+            background-color: #d4cc00;
+            box-shadow: 0 4px 12px rgba(230,222,0,0.3);
+        }
+
+        /* 功能演示区域（占位） */
+        .demo-area {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+
+        .demo-area h3 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+
+        .demo-area .demo-placeholder {
+            width: 100%;
+            height: 300px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 18px;
+            border: 2px dashed #ddd;
+        }
+
+        /* 页脚（与首页完全一致） */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 40px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航（与首页一致） -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+      <img src="./images/site-logo.jpg" alt="图说历史Map logo" class="site-logo-img">
+      图说历史<span>Map</span>
+    </div>
+            <div class="search-box">
+                <input type="text" placeholder="搜索朝代/地图/功能...">
+                <button>🔍</button>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="5.html" style="color: var(--primary);">核心功能</a></li>
+                    <li><a href="4.html">专题栏目</a></li>
+                    <li><a href="#">关于我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container breadcrumb">
+        <a href="index.html">首页</a>
+        <span>></span>
+        <span>核心功能</span>
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="container">
+        <!-- 页面标题 -->
+        <h1 class="page-title">核心功能详解</h1>
+
+        <!-- 核心功能详情区域 -->
+        <section class="functions-detail">
+            <!-- 功能1：自定义标注 -->
+            <div class="function-detail-card">
+                <div class="function-icon-box">
+                    <div class="icon">📌</div>
+                </div>
+                <div class="function-content">
+                    <h3>自定义标注</h3>
+                    <p class="desc">在任意历史地图上添加个性化标注，标记重要历史事件、地名变迁、名人足迹等信息，支持文字、颜色、图标多维度自定义，标注内容可保存至个人账户，随时编辑与分享。</p>
+                    <ul class="features">
+                        <li>支持西周至清朝全朝代地图标注</li>
+                        <li>提供10+种标注图标（事件、人物、地名、战争等）</li>
+                        <li>标注内容支持导出为图片/文本格式</li>
+                        <li>多人协作标注（需登录账号）</li>
+                    </ul>
+                    <a href="#" class="btn">立即体验标注</a>
+                </div>
+            </div>
+
+            <!-- 功能2：导出无水印地图 -->
+            <div class="function-detail-card">
+                <div class="function-icon-box">
+                    <div class="icon">🖨️</div>
+                </div>
+                <div class="function-content">
+                    <h3>导出无水印地图</h3>
+                    <p class="desc">高清无水印历史地图导出功能，支持JPG/PNG/PDF三种格式，分辨率最高可达4K，适配课件制作、学术研究、海报打印等多种场景，导出前可自定义地图配色、标注显示/隐藏。</p>
+                    <ul class="features">
+                        <li>无版权水印，可商用（非盈利场景）</li>
+                        <li>支持单朝代/多朝代对比地图导出</li>
+                        <li>自定义导出分辨率（720P/1080P/2K/4K）</li>
+                        <li>批量导出多朝代地图（会员功能）</li>
+                    </ul>
+                    <a href="#" class="btn">立即导出地图</a>
+                </div>
+            </div>
+
+            <!-- 功能3：朝代对比 -->
+            <div class="function-detail-card">
+                <div class="function-icon-box">
+                    <div class="icon">🔍</div>
+                </div>
+                <div class="function-content">
+                    <h3>朝代对比</h3>
+                    <p class="desc">选择任意两个朝代，生成左右分屏对比地图，直观展示疆域变迁、行政划分、核心都城、重要战役区域等差异，系统自动标注关键变化点，支持缩放、平移、细节高亮查看。</p>
+                    <ul class="features">
+                        <li>支持任意两个朝代组合对比（共30+组合）</li>
+                        <li>自动生成疆域变化文字说明</li>
+                        <li>对比地图支持同步缩放/平移</li>
+                        <li>可标注对比差异点并导出对比报告</li>
+                    </ul>
+                    <a href="#" class="btn">开始朝代对比</a>
+                </div>
+            </div>
+
+            <!-- 功能4：地名溯源 -->
+            <div class="function-detail-card">
+                <div class="function-icon-box">
+                    <div class="icon">📜</div>
+                </div>
+                <div class="function-content">
+                    <h3>地名溯源</h3>
+                    <p class="desc">输入现代地名，一键查询该地名在西周、春秋、战国、秦、汉、唐、宋、元、明、清等朝代的名称、隶属政权、历史沿革，附带相关历史事件与文献记载，是研究地名变迁的实用工具。</p>
+                    <ul class="features">
+                        <li>覆盖全国3000+个现代地级市/县级市溯源</li>
+                        <li>提供地名沿革时间轴可视化展示</li>
+                        <li>关联相关历史人物与事件</li>
+                        <li>支持导出溯源报告（Word/PDF）</li>
+                    </ul>
+                    <a href="#" class="btn">立即溯源地名</a>
+                </div>
+            </div>
+
+            <!-- 功能5：亲子历史问答 -->
+            <div class="function-detail-card">
+                <div class="function-icon-box">
+                    <div class="icon">❓</div>
+                </div>
+                <div class="function-content">
+                    <h3>亲子历史问答</h3>
+                    <p class="desc">专为亲子互动设计的历史知识问答功能，分龄化题库（5-8岁/9-12岁/13-16岁），以历史地图为载体，通过趣味问答形式学习疆域变迁、朝代知识，支持家长自定义出题、答题记录统计。</p>
+                    <ul class="features">
+                        <li>5000+道趣味历史问答题目</li>
+                        <li>答题积分兑换历史地图周边</li>
+                        <li>亲子对战模式（双人答题PK）</li>
+                        <li>答题记录生成学习报告</li>
+                    </ul>
+                    <a href="2.html" class="btn">进入问答题库</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能演示区域（占位） -->
+        <section class="demo-area">
+            <h3>功能操作演示（点击查看）</h3>
+            <div class="demo-placeholder">
+                功能演示视频/交互示例（可嵌入视频链接或动态截图）
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚（与首页一致） -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>快速导航</h3>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="5.html">核心功能</a></li>
+                        <li><a href="4.html">专题栏目</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>关于我们</h3>
+                    <ul>
+                        <li><a href="#">团队介绍</a></li>
+                        <li><a href="#">数据源说明</a></li>
+                        <li><a href="#">用户协议</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><a href="#">意见反馈</a></li>
+                        <li><a href="#">合作咨询</a></li>
+                        <li><a href="#">常见问题</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 图说历史 Map - 中国历史地图交互平台 版权所有
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

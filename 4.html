@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专题栏目 - 图说历史Map</title>
+    <style>
+        /* 复用首页全局样式与变量 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #000;
+            background-color: #f9f9f9;
+        }
+
+        :root {
+            --primary: #e6dc00; /* 主色：230 222 0 */
+            --secondary: #000000; /* 辅色：0 0 0 */
+            --accent: #5bff56; /* 点缀色：91 255 86 */
+            --light: #f9f9f9;
+            --gray: #666;
+        }
+
+        /* 容器样式 */
+        .container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 头部导航样式（复用首页） */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+
+        .search-box {
+            flex: 0 0 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .site-logo-img {
+  width: 45px; /* 图片宽度，可根据需要调整 */
+  height: 45px; /* 图片高度，与宽度保持一致（圆形logo） */
+  object-fit: contain; /* 保持图片比例，避免变形 */
+  margin-right: 8px; /* 图片与文字之间的间距 */
+}
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 30px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--secondary);
+            font-weight: 500;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* 面包屑导航 */
+        .breadcrumb {
+            padding: 20px 0;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .breadcrumb a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary);
+        }
+
+        .breadcrumb span {
+            margin: 0 8px;
+        }
+
+        /* 专题栏目核心样式 */
+        .topic-section {
+            margin: 30px 0 80px;
+        }
+
+        .topic-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .topic-header h2 {
+            font-size: 32px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .topic-header p {
+            font-size: 16px;
+            color: var(--gray);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 专题分类标签 */
+        .topic-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .topic-tab {
+            padding: 10px 30px;
+            background-color: white;
+            border-radius: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            color: var(--secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .topic-tab.active {
+            background-color: var(--primary);
+            border-color: var(--secondary);
+        }
+
+        .topic-tab:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(230,222,0,0.2);
+        }
+
+        /* 专题内容板块 */
+        .topic-content {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .content-title {
+            font-size: 26px;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .content-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+        }
+
+        /* 杰出人物板块样式 */
+        .person-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .person-card {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .person-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .person-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .person-info {
+            padding: 20px;
+        }
+
+        .person-info h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+
+        .person-info .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: var(--light);
+            color: var(--gray);
+            border-radius: 15px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .person-info p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* 历代皇帝板块样式 */
+        .emperor-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .emperor-card {
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            background-color: var(--light);
+            transition: all 0.3s;
+        }
+
+        .emperor-card:hover {
+            background-color: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .emperor-card h4 {
+            font-size: 18px;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .emperor-card h4 span {
+            font-size: 14px;
+            color: var(--gray);
+            font-weight: normal;
+        }
+
+        .emperor-card p {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        /* 相关专题推荐 */
+        .related-topic {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+        }
+
+        .related-topic h3 {
+            font-size: 20px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .related-link {
+            display: inline-block;
+            padding: 8px 20px;
+            background-color: var(--light);
+            border-radius: 20px;
+            color: var(--secondary);
+            text-decoration: none;
+            margin-right: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .related-link:hover {
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background-color: #d4cc00;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(230,222,0,0.3);
+        }
+
+        /* 页脚样式（复用首页） */
+        footer {
+            background-color: var(--secondary);
+            color: white;
+            padding: 60px 0 30px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: var(--primary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航（复用首页） -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <img src="./images/site-logo.jpg" alt="图说历史Map logo" class="site-logo-img">
+                图说历史<span>Map</span>
+            </div>
+            <div class="search-box">
+                <input type="text" placeholder="搜索朝代/人物/皇帝...">
+                <button>🔍</button>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html#map">历史地图</a></li>
+                    <!-- 【修改1】核心功能链接指向5.html -->
+                    <li><a href="5.html">核心功能</a></li>
+                    <li><a href="index.html#column">专题栏目</a></li>
+                    <li><a href="index.html#about">关于我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 面包屑导航 -->
+    <div class="container breadcrumb">
+        <!-- 【修改2】首页链接修正为index.html（原1.html错误） -->
+        <a href="index.html">首页</a>
+        <span>/</span>
+        <a href="index.html#column">专题栏目</a>
+        <span>/</span>
+        <span>杰出人物 & 历代皇帝</span>
+    </div>
+
+    <!-- 专题栏目核心区域 -->
+    <section class="topic-section">
+        <div class="container">
+            <div class="topic-header">
+                <h2>历史专题：杰出人物与历代皇帝</h2>
+                <p>从关键人物视角，读懂中国历史的发展脉络</p>
+            </div>
+
+            <!-- 专题分类标签 -->
+            <div class="topic-tabs">
+                <div class="topic-tab active">杰出人物</div>
+                <div class="topic-tab">历代皇帝</div>
+                <div class="topic-tab">人物与疆域关联</div>
+            </div>
+
+            <!-- 杰出人物板块 -->
+            <div class="topic-content">
+                <h3 class="content-title">杰出人物（按领域分类）</h3>
+                <div class="person-grid">
+                    <!-- 政治领域 -->
+                    <div class="person-card">
+                        <img src="./images/20.jpg" alt="秦始皇" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">政治·大一统</span>
+                            <h4>秦始皇（嬴政）</h4>
+                            <p>中国历史上第一个称皇帝的君主，统一六国，建立中央集权制度，奠定中国两千余年政治制度基本格局。</p>
+                        </div>
+                    </div>
+                    <!-- 军事领域 -->
+                    <div class="person-card">
+                        <img src="./images/18.jpg" alt="成吉思汗" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">军事·疆域扩张</span>
+                            <h4>成吉思汗（铁木真）</h4>
+                            <p>统一蒙古各部，建立大蒙古国，其子孙后续建立元朝，极大拓展了中国疆域的北部边界。</p>
+                        </div>
+                    </div>
+                    <!-- 文化领域 -->
+                    <div class="person-card">
+                        <img src="./images/19.jpg" alt="孔子" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">文化·思想传承</span>
+                            <h4>孔子（孔丘）</h4>
+                            <p>儒家学派创始人，其思想影响中国两千余年，是东亚文化圈的核心精神内核之一。</p>
+                        </div>
+                    </div>
+                    <!-- 外交领域 -->
+                    <div class="person-card">
+                        <img src="./images/23.jpg" alt="郑和" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">外交·海上探索</span>
+                            <h4>郑和</h4>
+                            <p>明代航海家，七下西洋，加强了中国与东南亚、印度洋沿岸国家的交流，彰显明朝海上实力。</p>
+                        </div>
+                    </div>
+                    <!-- 改革领域 -->
+                    <div class="person-card">
+                        <img src="./images/21.jpg" alt="商鞅" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">改革·制度革新</span>
+                            <h4>商鞅</h4>
+                            <p>战国时期法家代表人物，在秦国推行商鞅变法，为秦国统一六国奠定了坚实的国力基础。</p>
+                        </div>
+                    </div>
+                    <!-- 科技领域 -->
+                    <div class="person-card">
+                        <img src="./images/22.jpg" alt="沈括" class="person-img">
+                        <div class="person-info">
+                            <span class="tag">科技·综合研究</span>
+                            <h4>沈括</h4>
+                            <p>北宋科学家、政治家，著有《梦溪笔谈》，涵盖天文、地理、物理等多领域，被称为“中国科学史上的里程碑”。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历代皇帝板块 -->
+            <div class="topic-content">
+                <h3 class="content-title">历代皇帝（按朝代筛选）</h3>
+                <div class="emperor-list">
+                    <!-- 秦朝 -->
+                    <div class="emperor-card">
+                        <h4>秦始皇（嬴政）<span>秦朝 · 开国皇帝</span></h4>
+                        <p>统一度量衡、文字，修筑长城，确立郡县制，是中国大一统王朝的奠基人。</p>
+                    </div>
+                    <!-- 汉朝 -->
+                    <div class="emperor-card">
+                        <h4>汉武帝（刘彻）<span>西汉 · 盛世君主</span></h4>
+                        <p>罢黜百家独尊儒术，派卫青、霍去病北击匈奴，拓展西域疆域，奠定汉地基本范围。</p>
+                    </div>
+                    <!-- 唐朝 -->
+                    <div class="emperor-card">
+                        <h4>唐太宗（李世民）<span>唐朝 · 贞观之治</span></h4>
+                        <p>开创贞观之治，完善三省六部制，征服东突厥、高昌，唐朝疆域东至朝鲜半岛，西至中亚咸海。</p>
+                    </div>
+                    <!-- 宋朝 -->
+                    <div class="emperor-card">
+                        <h4>宋太祖（赵匡胤）<span>北宋 · 开国皇帝</span></h4>
+                        <p>陈桥兵变建立宋朝，杯酒释兵权加强中央集权，结束五代十国分裂局面。</p>
+                    </div>
+                    <!-- 元朝 -->
+                    <div class="emperor-card">
+                        <h4>元世祖（忽必烈）<span>元朝 · 开国皇帝</span></h4>
+                        <p>建立元朝，定都大都（今北京），统一全国，疆域达到中国古代顶峰。</p>
+                    </div>
+                    <!-- 明朝 -->
+                    <div class="emperor-card">
+                        <h4>明成祖（朱棣）<span>明朝 · 永乐盛世</span></h4>
+                        <p>迁都北京，派郑和下西洋，编纂《永乐大典》，加强对东北、西南边疆的控制。</p>
+                    </div>
+                    <!-- 清朝 -->
+                    <div class="emperor-card">
+                        <h4>清圣祖（康熙）<span>清朝 · 康乾盛世</span></h4>
+                        <p>平定三藩、收复台湾、击败沙俄，平定噶尔丹，奠定清朝疆域的基础。</p>
+                    </div>
+                    <!-- 清朝 -->
+                    <div class="emperor-card">
+                        <h4>清高宗（乾隆）<span>清朝 · 鼎盛时期</span></h4>
+                        <p>平定大小和卓、完善对西藏的管理，清朝疆域在其统治时期达到最大。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 相关专题推荐 -->
+            <div class="related-topic">
+                <h3>相关专题推荐</h3>
+                <a href="#" class="related-link">秦始皇与秦朝疆域规划</a>
+                <a href="#" class="related-link">康乾盛世与清朝疆域巩固</a>
+                <a href="#" class="related-link">汉武帝开拓西域的历史意义</a>
+                <a href="#" class="related-link">历代皇帝的疆域治理策略</a>
+                <a href="#" class="related-link">杰出人物对疆域变迁的影响</a>
+                <!-- 【修改3】新增核心功能关联推荐链接 -->
+                <a href="5.html" class="related-link">核心功能：人物与疆域对比分析</a>
+            </div>
+
+            <!-- 返回首页按钮 -->
+            <div class="back-btn">
+                <!-- 【修改4】返回按钮优化为返回首页（原路径冗余） -->
+                <a href="index.html" class="btn">返回首页</a>
+                <!-- 新增返回核心功能按钮（可选） -->
+                <a href="5.html" class="btn" style="margin-left: 20px;">前往核心功能</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚（复用首页） -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>快速导航</h3>
+                    <ul>
+                        <li><a href="index.html#map">历史地图</a></li>
+                        <!-- 【修改5】页脚核心功能指向5.html -->
+                        <li><a href="5.html">核心功能</a></li>
+                        <li><a href="index.html#column">专题栏目</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>关于我们</h3>
+                    <ul>
+                        <li><a href="#">团队介绍</a></li>
+                        <li><a href="#">数据源说明</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>联系我们</h3>
+                    <ul>
+                        <li><a href="#">意见反馈</a></li>
+                        <li><a href="#">合作咨询</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                © 2025 图说历史 Map - 中国历史地图交互平台 版权所有
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

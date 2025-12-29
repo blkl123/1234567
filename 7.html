@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 图说历史Map</title>
+    <style>
+        /* 完全复用首页核心样式，保证视觉统一 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        body {
+            line-height: 1.6;
+            color: #000; /* 辅色：黑色 */
+            background-color: #f9f9f9;
+        }
+
+        /* 颜色变量（和首页完全一致） */
+        :root {
+            --primary: #e6dc00; /* 主色：230 222 0 */
+            --secondary: #000000; /* 辅色：0 0 0 */
+            --accent: #5bff56; /* 点缀色：91 255 86 */
+            --light: #f9f9f9;
+            --gray: #666;
+            --light-gray: #eee;
+            --white: #fff;
+        }
+
+        /* 容器样式（和首页一致） */
+        .container {
+            width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 二级页面头部：左上角logo + 返回按钮 */
+        .sub-header {
+            background-color: var(--white);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .sub-header-content {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start; /* 左对齐：logo + 返回按钮 */
+        }
+
+        /* 左上角logo（和首页样式一致） */
+        .sub-logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-right: 20px;
+        }
+
+        .site-logo-img {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+            margin-right: 8px;
+        }
+
+        .sub-logo span {
+            color: var(--primary);
+            margin-left: 5px;
+        }
+
+        /* 返回首页按钮 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 18px;
+            background-color: var(--secondary);
+            color: var(--white);
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #333;
+            transform: translateY(-2px);
+        }
+
+        .back-btn i {
+            margin-right: 6px;
+        }
+
+        /* 个人中心主内容区 */
+        .personal-center {
+            padding: 40px 0 80px;
+        }
+
+        /* 页面标题（复用首页section-title样式） */
+        .section-title {
+            text-align: left; /* 二级页面标题左对齐 */
+            font-size: 28px;
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 15px;
+            color: var(--secondary);
+        }
+
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0; /* 左对齐下划线 */
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+        }
+
+        /* 个人信息卡片 */
+        .user-info-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 30px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info h2 .vip-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background-color: var(--accent);
+            color: var(--secondary);
+            font-size: 12px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        .user-info p {
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .edit-btn, .logout-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background-color: var(--primary);
+            color: var(--secondary);
+        }
+
+        .edit-btn:hover {
+            background-color: #d4cc00;
+            box-shadow: 0 4px 12px rgba(230,222,0,0.3);
+        }
+
+        .logout-btn {
+            background-color: var(--light-gray);
+            color: var(--secondary);
+        }
+
+        .logout-btn:hover {
+            background-color: #ddd;
+        }
+
+        /* 个人资源板块（我的标注/导出/收藏等） */
+        .user-resources {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .resource-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            padding: 25px;
+        }
+
+        .resource-card h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            color: var(--secondary);
+        }
+
+        .resource-card h3 i {
+            color: var(--primary);
+            font-size: 22px;
+            margin-right: 10px;
+        }
+
+        /* 资源列表样式 */
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .resource-item:last-child {
+            border-bottom: none;
+        }
+
+        .resource-info {
+            flex: 1;
+        }
+
+        .resource-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .resource-info p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .resource-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .view-btn {
+            background-color: var(--secondary);
+            color: var(--white);
+        }
+
+        .view-btn:hover {
+            background-color: #333;
+        }
+
+        .delete-btn {
+            background-color: #ff4444;
+            color: var(--white);
+        }
+
+        .delete-btn:hover {
+            background-color: #cc0000;
+        }
+
+        /* 空状态样式 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--light-gray);
+        }
+
+        .empty-state p {
+            margin-bottom: 20px;
+        }
+
+        .empty-btn {
+            padding: 8px 20px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .empty-btn:hover {
+            background-color: #d4cc00;
+        }
+
+        /* 页脚样式（复用首页，简化） */
+        footer {
+            background-color: var(--secondary);
+            color: var(--white);
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+    <!-- 引入字体图标（替代纯文本图标，更美观） -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 二级页面头部：左上角logo + 返回首页按钮 -->
+    <header class="sub-header">
+        <div class="container sub-header-content">
+            <!-- 左上角logo（和首页一致） -->
+            <div class="sub-logo">
+                <img src="./images/site-logo.jpg" alt="图说历史Map logo" class="site-logo-img">
+                图说历史<span>Map</span>
+            </div>
+            <!-- 返回首页按钮 -->
+            <a href="index.html" class="back-btn">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </header>
+
+    <!-- 个人中心主内容 -->
+    <main class="personal-center">
+        <div class="container">
+            <h2 class="section-title">个人中心</h2>
+
+            <!-- 个人信息卡片 -->
+            <div class="user-info-card">
+                <img src="./images/avatar-default.jpg" alt="用户头像" class="avatar">
+                <div class="user-info">
+                    <h2>历史探索者 <span class="vip-tag">普通用户</span></h2>
+                    <p>注册时间：2025-01-15 | 累计使用次数：28次 | 收藏地图：6张</p>
+                    <div class="user-actions">
+                        <a href="#" class="edit-btn">编辑个人信息</a>
+                        <a href="#" class="logout-btn">退出登录</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个人资源板块 -->
+            <div class="user-resources">
+                <!-- 我的标注 -->
+                <div class="resource-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> 我的标注</h3>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>清朝疆域关键地名标注</h4>
+                                <p>创建时间：2025-03-10 | 地图：清朝时期地图</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="5.html" class="action-btn view-btn">查看</a>
+                                <a href="#" class="action-btn delete-btn">删除</a>
+                            </div>
+                        </li>
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>宋朝重要战役标注</h4>
+                                <p>创建时间：2025-02-28 | 地图：宋朝时期地图</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="5.html" class="action-btn view-btn">查看</a>
+                                <a href="#" class="action-btn delete-btn">删除</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 我的导出记录 -->
+                <div class="resource-card">
+                    <h3><i class="fas fa-download"></i> 我的导出</h3>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>元朝疆域图（无水印）</h4>
+                                <p>导出时间：2025-03-05 | 格式：PNG | 分辨率：1920×1080</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="5.html" class="action-btn view-btn">重新导出</a>
+                                <a href="#" class="action-btn delete-btn">删除</a>
+                            </div>
+                        </li>
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>明朝与清朝疆域对比图</h4>
+                                <p>导出时间：2025-02-20 | 格式：JPG | 分辨率：1200×800</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="5.html" class="action-btn view-btn">重新导出</a>
+                                <a href="#" class="action-btn delete-btn">删除</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 我的收藏地图 -->
+                <div class="resource-card">
+                    <h3><i class="fas fa-star"></i> 我的收藏</h3>
+                    <ul class="resource-list">
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>西周时期地图</h4>
+                                <p>收藏时间：2025-01-20 | 标签：早期王朝、分封制</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="#map" class="action-btn view-btn">查看</a>
+                                <a href="#" class="action-btn delete-btn">取消收藏</a>
+                            </div>
+                        </li>
+                        <li class="resource-item">
+                            <div class="resource-info">
+                                <h4>清朝时期地图</h4>
+                                <p>收藏时间：2025-02-10 | 标签：大一统、近代疆域</p>
+                            </div>
+                            <div class="resource-actions">
+                                <a href="3.html" class="action-btn view-btn">查看</a>
+                                <a href="#" class="action-btn delete-btn">取消收藏</a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 我的对比记录（空状态示例） -->
+                <div class="resource-card">
+                    <h3><i class="fas fa-compare"></i> 我的对比记录</h3>
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>暂无朝代对比记录</p>
+                        <a href="5.html" class="empty-btn">立即创建对比</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚（简化版，和首页视觉统一） -->
+    <footer>
+        <div class="container">
+            <div class="copyright">
+                © 2025 图说历史 Map - 中国历史地图交互平台 版权所有
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
